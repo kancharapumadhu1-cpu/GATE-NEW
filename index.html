@@ -1,0 +1,412 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21-Day Coding + GATE Study Planner</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="{% static 'images/icon-192.png' %}">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Toast Notification Area -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Sidebar / Navigation -->
+        <header class="main-header">
+            <div class="header-logo">
+                <span class="logo-icon">📚</span>
+                <div class="logo-text">
+                    <h1>GAC PLANNER</h1>
+                    <p>21-Day Coding + GATE</p>
+                </div>
+            </div>
+            
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard" id="btn-tab-dashboard">
+                    <span class="tab-icon">📊</span>
+                    <span class="tab-label">Dashboard</span>
+                </button>
+                <button class="nav-tab" data-tab="calendar" id="btn-tab-calendar">
+                    <span class="tab-icon">📅</span>
+                    <span class="tab-label">Calendar</span>
+                </button>
+                <button class="nav-tab" data-tab="pending" id="btn-tab-pending">
+                    <span class="tab-icon">⚠️</span>
+                    <span class="tab-label">Pending</span>
+                    <span class="badge" id="pending-badge" style="display: none;">0</span>
+                </button>
+                <button class="nav-tab" data-tab="progress" id="btn-tab-progress">
+                    <span class="tab-icon">📈</span>
+                    <span class="tab-label">Progress</span>
+                </button>
+                <button class="nav-tab" data-tab="settings" id="btn-tab-settings">
+                    <span class="tab-icon">⚙️</span>
+                    <span class="tab-label">Settings</span>
+                </button>
+            </nav>
+
+            <div class="header-actions">
+                <button id="btn-install" class="btn btn-secondary install-btn" style="display: none;">
+                    <span>📲 Install App</span>
+                </button>
+                <button id="btn-theme-toggle" class="btn-theme" aria-label="Toggle Theme">
+                    <span class="theme-icon-light">☀️</span>
+                    <span class="theme-icon-dark">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- TAB: Dashboard -->
+            <section id="tab-dashboard" class="tab-panel active">
+                <div class="dashboard-grid">
+                    <!-- Left Column: Status Overview -->
+                    <div class="dash-card welcome-card">
+                        <div class="welcome-header">
+                            <div class="welcome-text">
+                                <h2 id="current-day-name">Loading...</h2>
+                                <p id="current-date-string">Loading date...</p>
+                            </div>
+                            <div class="streak-badge">
+                                <span class="streak-icon">🔥</span>
+                                <div class="streak-details">
+                                    <span class="streak-count" id="streak-count">0</span>
+                                    <span class="streak-label">Day Streak</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Summary -->
+                        <div class="dashboard-progress">
+                            <div class="progress-info">
+                                <span>Overall Plan Progress</span>
+                                <span id="overall-progress-text">0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="overall-progress-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Task Status Counters -->
+                    <div class="dash-card status-counters">
+                        <h3>Today's Completion</h3>
+                        <div class="counter-grid">
+                            <div class="counter-card coding">
+                                <span class="counter-icon">💻</span>
+                                <div class="counter-details">
+                                    <h4>Coding Practice</h4>
+                                    <p id="coding-today-status">0/0 completed</p>
+                                </div>
+                            </div>
+                            <div class="counter-card gate">
+                                <span class="counter-icon">🎯</span>
+                                <div class="counter-details">
+                                    <h4>GATE Preparation</h4>
+                                    <p id="gate-today-status">0/0 completed</p>
+                                </div>
+                            </div>
+                            <div class="counter-card work">
+                                <span class="counter-icon">📝</span>
+                                <div class="counter-details">
+                                    <h4>Daily Work</h4>
+                                    <p id="work-today-status">0/0 completed</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Current & Next Task -->
+                    <div class="dash-card current-task-card">
+                        <h3>Current & Upcoming</h3>
+                        <div class="task-timeline">
+                            <div class="timeline-item current">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <span class="time-badge">NOW</span>
+                                    <h4 id="current-task-title">No active study task</h4>
+                                    <p id="current-task-time">-</p>
+                                    <div id="current-task-action" style="display: none;">
+                                        <button class="btn btn-primary btn-sm" id="btn-complete-current">Mark Finished</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="timeline-item next">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <span class="time-badge">NEXT</span>
+                                    <h4 id="next-task-title">No upcoming tasks</h4>
+                                    <p id="next-task-time">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Schedule Details -->
+                    <div class="dash-card today-schedule-card">
+                        <div class="card-header-flex">
+                            <h3>Today's Tasks</h3>
+                            <span class="schedule-type-badge" id="today-schedule-type">-</span>
+                        </div>
+                        
+                        <!-- Exam Mode Banner -->
+                        <div id="dashboard-exam-banner" class="exam-banner" style="display: none;">
+                            <span class="exam-icon">🎓</span>
+                            <div>
+                                <h4>EXAM PERIOD PAUSE</h4>
+                                <p>Normal study routines are paused from Sept 3 to Sept 8, 2026.</p>
+                            </div>
+                        </div>
+
+                        <div class="today-tasks-list" id="today-tasks-list">
+                            <!-- Tasks injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: 21-Day Calendar -->
+            <section id="tab-calendar" class="tab-panel">
+                <div class="calendar-header-actions">
+                    <h2>21-Day Study Schedule</h2>
+                    <div class="calendar-config">
+                        <label for="start-date-input">Plan Start Date:</label>
+                        <input type="date" id="start-date-input" value="2026-08-12">
+                    </div>
+                </div>
+                
+                <div class="legend-container">
+                    <span class="legend-item"><span class="legend-color normal"></span>Normal Day</span>
+                    <span class="legend-item"><span class="legend-color special"></span>Sunday/Holiday</span>
+                    <span class="legend-item"><span class="legend-color exam"></span>Exam Period (Paused)</span>
+                </div>
+
+                <div class="calendar-table-container">
+                    <table class="calendar-table" id="calendar-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Date</th>
+                                <th>Day Name</th>
+                                <th>Tasks & Timeline</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendar-tbody">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: Pending Tasks -->
+            <section id="tab-pending" class="tab-panel">
+                <h2>Pending / Missed Tasks</h2>
+                <p class="section-desc">If you miss a scheduled task, it will appear here. Move it back to your schedule or complete it now.</p>
+                
+                <div id="pending-empty-state" class="empty-state">
+                    <div class="empty-icon">🎉</div>
+                    <h3>All caught up!</h3>
+                    <p>You have no pending or missed tasks. Keep up the great work!</p>
+                </div>
+
+                <div class="pending-list" id="pending-list">
+                    <!-- Dynamic Missed Tasks Card -->
+                </div>
+            </section>
+
+            <!-- TAB: Progress Analytics -->
+            <section id="tab-progress" class="tab-panel">
+                <h2>Progress Analytics</h2>
+                <p class="section-desc">Detailed analytics tracking your progress across the 21-day program.</p>
+                
+                <div class="analytics-grid">
+                    <!-- Progress Cards -->
+                    <div class="analytics-card progress-card-detailed">
+                        <h3>Coding Completion</h3>
+                        <div class="completion-circle-container">
+                            <svg class="progress-ring" width="120" height="120">
+                                <circle class="progress-ring-bg" stroke="var(--border-color)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                <circle class="progress-ring-fill" id="ring-coding" stroke="var(--coding-color)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                            </svg>
+                            <span class="ring-text" id="text-coding-pct">0%</span>
+                        </div>
+                        <p id="text-coding-ratio" class="analytics-ratio">0 of 0 tasks completed</p>
+                    </div>
+
+                    <div class="analytics-card progress-card-detailed">
+                        <h3>GATE Completion</h3>
+                        <div class="completion-circle-container">
+                            <svg class="progress-ring" width="120" height="120">
+                                <circle class="progress-ring-bg" stroke="var(--border-color)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                <circle class="progress-ring-fill" id="ring-gate" stroke="var(--gate-color)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                            </svg>
+                            <span class="ring-text" id="text-gate-pct">0%</span>
+                        </div>
+                        <p id="text-gate-ratio" class="analytics-ratio">0 of 0 tasks completed</p>
+                    </div>
+
+                    <div class="analytics-card progress-card-detailed">
+                        <h3>Daily Work Completion</h3>
+                        <div class="completion-circle-container">
+                            <svg class="progress-ring" width="120" height="120">
+                                <circle class="progress-ring-bg" stroke="var(--border-color)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                <circle class="progress-ring-fill" id="ring-work" stroke="var(--work-color)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                            </svg>
+                            <span class="ring-text" id="text-work-pct">0%</span>
+                        </div>
+                        <p id="text-work-ratio" class="analytics-ratio">0 of 0 tasks completed</p>
+                    </div>
+
+                    <!-- General Stats -->
+                    <div class="analytics-card stats-summary-card">
+                        <h3>Planner Statistics</h3>
+                        <div class="stats-list">
+                            <div class="stat-row">
+                                <span>Total Study Days Generated:</span>
+                                <strong id="stat-total-days">21</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Total Scheduled Tasks:</span>
+                                <strong id="stat-total-tasks">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Finished Tasks:</span>
+                                <strong class="text-success" id="stat-completed-tasks">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Missed Tasks:</span>
+                                <strong class="text-danger" id="stat-missed-tasks">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Rescheduled Tasks:</span>
+                                <strong class="text-warning" id="stat-rescheduled-tasks">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Longest Streak:</span>
+                                <strong id="stat-max-streak">0 Days</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Settings -->
+            <section id="tab-settings" class="tab-panel">
+                <h2>Reminder & General Settings</h2>
+                <p class="section-desc">Manage notifications, alarms, and reset plan configuration.</p>
+
+                <!-- PWA Installation Info -->
+                <div class="settings-card install-card" id="install-instruction-card">
+                    <h3>📲 Install on Your Phone</h3>
+                    <p>Install this app on your home screen for quick access and reliable push notifications.</p>
+                    <ol class="install-instructions">
+                        <li><strong>Android (Chrome):</strong> Click the <strong>"Install App"</strong> button in the header, or click the browser's menu (three dots) and select "Install App".</li>
+                        <li><strong>iOS (Safari):</strong> Tap the <strong>Share</strong> button <span class="safari-share-icon">⎋</span> at the bottom, scroll down, and tap <strong>"Add to Home Screen"</strong>.</li>
+                    </ol>
+                </div>
+
+                <!-- Notifications & Alarms -->
+                <div class="settings-card">
+                    <h3>🔔 Notification Permissions</h3>
+                    <div class="flex-row-between">
+                        <div>
+                            <h4>Push Notifications</h4>
+                            <p class="card-desc">Enable notifications to receive timely alerts for study sessions.</p>
+                        </div>
+                        <button id="btn-request-notification" class="btn btn-primary">Enable Notifications</button>
+                    </div>
+                    <div class="alert-info-box" id="browser-limitations-box">
+                        <strong>⚠️ Note on Device & Browser Limitations:</strong>
+                        <p>Modern mobile OS (iOS/Android) and browsers have strict background limits. We cannot guarantee alarms will trigger if the browser process is completely killed or the phone is in battery saver mode. Keep the app running in the background for best results.</p>
+                    </div>
+                </div>
+
+                <!-- Notification Offsets Settings -->
+                <div class="settings-card">
+                    <h3>⏰ Reminder Triggers</h3>
+                    <div class="toggle-list">
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>One Day Before</h4>
+                                <p>Receive a reminder at 8:00 PM the evening before a task.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reminder-day-before" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>15 Minutes Before</h4>
+                                <p>Receive a reminder shortly before a task begins.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reminder-before" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>At Scheduled Time</h4>
+                                <p>Receive a notification exactly when the task starts.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reminder-exact" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Overdue Warning</h4>
+                                <p>Get alerted if a task remains incomplete 15 minutes after starting.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reminder-overdue" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Sound Chimes</h4>
+                                <p>Play a sweet sound effect when completing a task.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-sound" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reset Database -->
+                <div class="settings-card risk-zone">
+                    <h3>⚠️ Danger Zone</h3>
+                    <p class="card-desc">Warning: Resetting your planner will permanently delete all task completion histories, streaking data, and rescheduled tasks.</p>
+                    <button class="btn btn-danger" id="btn-reset-data">Reset Planner Data</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script Injection -->
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
